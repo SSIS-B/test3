@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BookOpen, Star, Users, ArrowRight, ShieldCheck, Heart } from 'lucide-react';
@@ -13,8 +12,8 @@ const LandingPage = () => {
     },
     {
       icon: <Users className="h-8 w-8 text-green-500" />,
-      title: "Teacher-Parent Connection",
-      description: "Bridging the gap between classroom learning and home activities seamlessly.",
+      title: "Teachers & Students",
+      description: "Teachers share classroom-ready activities, and students find resources to learn and practice.",
       color: "bg-green-50"
     },
     {
@@ -50,7 +49,7 @@ const LandingPage = () => {
                 Discover the Magic of <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-secondary-500">Early Learning</span>
               </h1>
               <p className="text-xl text-slate-600 mb-10 leading-relaxed">
-                The centralized digital resource platform connecting preschool teachers, parents, and caregivers with high-quality, engaging educational activities.
+                A shared learning library where teachers publish engaging activities and students explore resources by subject and age.
               </p>
               
               <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6">
@@ -101,7 +100,7 @@ const LandingPage = () => {
           <Heart className="h-16 w-16 mx-auto mb-6 text-primary-200" />
           <h2 className="text-3xl md:text-5xl font-bold mb-6">Ready to unlock their potential?</h2>
           <p className="text-xl text-primary-100 mb-10">
-            Join hundreds of teachers and parents sharing the best preschool resources.
+            Join teachers and students using one library for preschool learning activities.
           </p>
           <Link to="/register" className="inline-block px-10 py-4 bg-white text-primary-600 rounded-full font-bold text-lg shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
             Create Your Free Account

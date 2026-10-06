@@ -1,16 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { collection, query, getDocs, orderBy, where } from 'firebase/firestore';
 import { db } from '../firebase/config';
-import { Search, Filter, BookOpen, Star, Download, ChevronDown } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Search, BookOpen, Star, ChevronDown } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
 
 const Explore = () => {
   const [resources, setResources] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('All');
-  
   const categories = ['All', 'Math & Numbers', 'Reading & Phonics', 'Arts & Crafts', 'Science', 'Motor Skills'];
+  const [searchParams] = useSearchParams();
+  const requestedCategory = searchParams.get('category');
+  const [categoryFilter, setCategoryFilter] = useState(
+    categories.includes(requestedCategory) ? requestedCategory : 'All'
+  );
 
   useEffect(() => {
     fetchResources();
@@ -39,8 +42,10 @@ const Explore = () => {
   };
 
   const filteredResources = resources.filter(res => 
+    res.status !== 'pending' && res.status !== 'rejected' && (
     res.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     res.description?.toLowerCase().includes(searchTerm.toLowerCase())
+    )
   );
 
   return (

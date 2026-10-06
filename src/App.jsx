@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
@@ -6,9 +5,8 @@ import Footer from './components/Footer';
 import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import AdminDashboard from './pages/AdminDashboard';
 import TeacherDashboard from './pages/TeacherDashboard';
-import ParentDashboard from './pages/ParentDashboard';
+import StudentDashboard from './pages/StudentDashboard';
 import ResourceDetail from './pages/ResourceDetail';
 import Explore from './pages/Explore';
 
@@ -28,10 +26,9 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
 const DashboardRouter = () => {
   const { role } = useAuth();
-  
-  if (role === 'admin') return <AdminDashboard />;
+
   if (role === 'teacher') return <TeacherDashboard />;
-  return <ParentDashboard />;
+  return <StudentDashboard />;
 };
 
 function App() {

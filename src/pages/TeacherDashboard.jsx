@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { collection, query, where, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase/config';
-import { Plus, BookOpen, Clock, Star, Edit, Trash2 } from 'lucide-react';
+import { Plus, BookOpen, CheckCircle, Tags } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const TeacherDashboard = () => {
@@ -32,6 +32,18 @@ const TeacherDashboard = () => {
       console.error("Error fetching my resources:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePublish = async (resourceId) => {
+    try {
+      await updateDoc(doc(db, 'resources', resourceId), { status: 'approved' });
+      setMyResources(resources => resources.map(resource => (
+        resource.id === resourceId ? { ...resource, status: 'approved' } : resource
+      )));
+    } catch (error) {
+      console.error('Error publishing resource:', error);
+      alert('Could not publish this activity. Please try again.');
     }
   };
 
@@ -108,7 +120,7 @@ const TeacherDashboard = () => {
         downloadUrl: downloadUrl,
         fileName: file.name,
         rating: 0,
-        status: 'pending' // Admin needs to approve
+        status: 'approved'
       });
       
       setShowUploadModal(false);
@@ -158,22 +170,24 @@ const TeacherDashboard = () => {
           </div>
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center">
             <div className="bg-green-50 p-4 rounded-xl mr-4">
-              <Clock className="h-8 w-8 text-green-500" />
+              <CheckCircle className="h-8 w-8 text-green-500" />
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-500">Pending Approval</p>
+              <p className="text-sm font-medium text-slate-500">Published for Students</p>
               <p className="text-2xl font-bold text-slate-900">
-                {myResources.filter(r => r.status === 'pending').length}
+                {myResources.filter(r => r.status === 'approved').length}
               </p>
             </div>
           </div>
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center">
             <div className="bg-yellow-50 p-4 rounded-xl mr-4">
-              <Star className="h-8 w-8 text-yellow-500" />
+              <Tags className="h-8 w-8 text-yellow-500" />
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-500">Average Rating</p>
-              <p className="text-2xl font-bold text-slate-900">4.8</p>
+              <p className="text-sm font-medium text-slate-500">Subjects</p>
+              <p className="text-2xl font-bold text-slate-900">
+                {new Set(myResources.map(resource => resource.category).filter(Boolean)).size}
+              </p>
             </div>
           </div>
         </div>
@@ -202,18 +216,20 @@ const TeacherDashboard = () => {
                         <span className={`flex items-center text-xs font-medium px-2 py-0.5 rounded ${
                           resource.status === 'approved' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
                         }`}>
-                          {resource.status || 'pending'}
+                          {resource.status === 'approved' ? 'Live for students' : 'Needs publishing'}
                         </span>
                       </div>
                     </div>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <button className="p-2 text-slate-400 hover:text-blue-500 transition-colors bg-white border border-slate-200 rounded-lg shadow-sm">
-                      <Edit className="h-4 w-4" />
-                    </button>
-                    <button className="p-2 text-slate-400 hover:text-red-500 transition-colors bg-white border border-slate-200 rounded-lg shadow-sm">
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    {resource.status !== 'approved' && (
+                      <button
+                        onClick={() => handlePublish(resource.id)}
+                        className="px-3 py-2 text-sm text-white bg-primary-600 hover:bg-primary-700 rounded-lg font-medium"
+                      >
+                        Publish for students
+                      </button>
+                    )}
                   </div>
                 </li>
               ))}
@@ -223,7 +239,7 @@ const TeacherDashboard = () => {
           <div className="text-center py-16 bg-white rounded-3xl border border-slate-100 shadow-sm">
             <BookOpen className="h-12 w-12 text-slate-300 mx-auto mb-3" />
             <h3 className="text-lg font-bold text-slate-900 mb-1">No resources yet</h3>
-            <p className="text-slate-500 mb-4 text-sm">Upload your first resource to share with parents.</p>
+            <p className="text-slate-500 mb-4 text-sm">Upload your first activity for students to explore.</p>
             <button 
               onClick={() => setShowUploadModal(true)}
               className="px-4 py-2 bg-primary-100 text-primary-700 rounded-lg font-medium hover:bg-primary-200"

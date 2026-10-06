@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Castle, Mail, Lock, AlertCircle, UserCheck } from 'lucide-react';
+import { Castle, Mail, Lock, AlertCircle, UserCheck, BookOpen } from 'lucide-react';
 
 const Register = () => {
   const [searchParams] = useSearchParams();
-  const initialRole = searchParams.get('role') || 'parent';
+  const requestedRole = searchParams.get('role');
+  const initialRole = requestedRole === 'teacher' ? 'teacher' : 'student';
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,7 +45,7 @@ const Register = () => {
     try {
       setError('');
       setLoading(true);
-      await loginWithGoogle(); // Role handling is in AuthContext
+      await loginWithGoogle(role);
       navigate('/dashboard');
     } catch (err) {
       setError('Failed to sign up with Google.');
@@ -77,15 +78,15 @@ const Register = () => {
           <div className="grid grid-cols-2 gap-4">
             <button
               type="button"
-              onClick={() => setRole('parent')}
+              onClick={() => setRole('student')}
               className={`py-3 px-4 rounded-xl flex flex-col items-center justify-center border-2 transition-all ${
-                role === 'parent' 
+                role === 'student'
                   ? 'border-primary-500 bg-primary-50 text-primary-700' 
                   : 'border-slate-200 hover:border-slate-300 text-slate-600'
               }`}
             >
               <UserCheck className="h-6 w-6 mb-2" />
-              <span className="font-medium text-sm">I'm a Parent</span>
+              <span className="font-medium text-sm">I'm a Student</span>
             </button>
             <button
               type="button"
@@ -96,7 +97,7 @@ const Register = () => {
                   : 'border-slate-200 hover:border-slate-300 text-slate-600'
               }`}
             >
-              <BookOpenIcon className="h-6 w-6 mb-2" />
+              <BookOpen className="h-6 w-6 mb-2" />
               <span className="font-medium text-sm">I'm a Teacher</span>
             </button>
           </div>
@@ -188,13 +189,5 @@ const Register = () => {
     </div>
   );
 };
-
-// Quick helper icon component since we forgot to import BookOpen
-const BookOpenIcon = (props) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-  </svg>
-);
 
 export default Register;

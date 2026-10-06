@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { 
   onAuthStateChanged, 
   signInWithEmailAndPassword,
@@ -7,17 +7,24 @@ import {
   GoogleAuthProvider,
   signInWithPopup
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
+import { doc, setDoc, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '../firebase/config';
 
 const AuthContext = createContext();
+const teacherEmail = 'johnmichael_perez@southville.edu.ph';
+
+const resolveRole = (email, role) => {
+  if (email?.trim().toLowerCase() === teacherEmail) return 'teacher';
+  return role === 'parent' ? 'student' : role;
+};
 
 export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [role, setRole] = useState(null); // 'admin', 'teacher', 'parent'
+  const [role, setRole] = useState(null);
   const [loading, setLoading] = useState(true);
+  const googleRoleRef = useRef('student');
 
   useEffect(() => {
     let unsubscribeDoc = null;
@@ -25,31 +32,27 @@ export const AuthProvider = ({ children }) => {
     const unsubscribeAuth = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
+        setRole(resolveRole(currentUser.email, null));
         
         const userDocRef = doc(db, 'users', currentUser.uid);
         
         // Use onSnapshot to automatically update role if changed in Firestore
         unsubscribeDoc = onSnapshot(userDocRef, async (userDocSnap) => {
           if (userDocSnap.exists()) {
-            setRole(userDocSnap.data().role);
+            const profileRole = userDocSnap.data().role;
+            setRole(resolveRole(currentUser.email, profileRole));
             setLoading(false);
           } else {
-            // Document doesn't exist. 
-            // If it's a new Google login, create the default parent document.
-            // If it's an email signup, the signup function will create it shortly.
             const isGoogle = currentUser.providerData.some(p => p.providerId === 'google.com');
             if (isGoogle) {
               await setDoc(userDocRef, {
                 email: currentUser.email,
-                role: 'parent',
+                role: resolveRole(currentUser.email, googleRoleRef.current),
                 createdAt: new Date().toISOString()
               });
-              // onSnapshot will fire again once created
             } else {
-              // Wait for signup() to create the doc. 
-              // We won't set loading to false here to prevent premature rendering.
-              // A small timeout fallback just in case:
-              setTimeout(() => setLoading(false), 2000);
+              setRole(resolveRole(currentUser.email, null));
+              setLoading(false);
             }
           }
         });
@@ -73,16 +76,17 @@ export const AuthProvider = ({ children }) => {
 
   const signup = async (email, password, role) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    // Create user document with role
+    const accountRole = resolveRole(email, role === 'teacher' ? 'teacher' : 'student');
     await setDoc(doc(db, 'users', userCredential.user.uid), {
       email,
-      role,
+      role: accountRole,
       createdAt: new Date().toISOString()
     });
     return userCredential;
   };
 
-  const loginWithGoogle = async () => {
+  const loginWithGoogle = async (newUserRole = 'student') => {
+    googleRoleRef.current = newUserRole === 'teacher' ? 'teacher' : 'student';
     const provider = new GoogleAuthProvider();
     return signInWithPopup(auth, provider);
   };

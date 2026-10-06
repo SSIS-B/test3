@@ -1,14 +1,14 @@
 # The Knight's Chest
 
-A centralized preschool digital resource platform for teachers, parents, and caregivers.
+A centralized preschool digital resource platform for teachers and students.
 
 ## Overview
-The platform solves the problem of scattered preschool learning resources by providing a single, organized, user-friendly website where teachers can upload and manage preschool activities while parents can easily access guided home-learning materials.
+The platform provides one organized place where teachers can publish preschool activities and students can find age-appropriate learning materials.
 
 ## Features
-- **Role-based Dashboards:** Dedicated dashboards for Admins, Teachers, and Parents.
+- **Role-based Dashboards:** Dedicated dashboards for Teachers and Students.
 - **Resource Management:** Teachers can upload activities, worksheets, and resources.
-- **Discovery:** Parents can explore and filter resources by category, age, or search directly.
+- **Discovery:** Students can explore and filter resources by category, age, or search directly.
 - **Favorites & Saved Items:** Users can save their favorite resources for quick access.
 - **Modern UI:** Built with Tailwind CSS and Framer Motion for a smooth, kid-friendly look.
 - **Firebase Backend:** Uses Firebase Authentication and Firestore for a serverless backend.
@@ -52,7 +52,7 @@ service cloud.firestore {
     }
     match /resources/{resourceId} {
       allow read: if true;
-      allow write: if request.auth != null; // Refine based on teacher/admin roles
+      allow write: if request.auth != null; // Refine based on teacher roles
     }
   }
 }

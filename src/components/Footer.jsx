@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { Castle, Heart, Mail } from 'lucide-react';
 
@@ -13,7 +12,7 @@ const Footer = () => {
               <span className="font-bold text-xl">The Knight's Chest</span>
             </Link>
             <p className="text-sm text-slate-400 mb-4">
-              A centralized preschool digital resource platform connecting teachers and parents for better early childhood education.
+              A shared preschool learning library for teachers and students.
             </p>
           </div>
           
@@ -30,7 +29,7 @@ const Footer = () => {
           <div>
             <h3 className="text-white font-semibold mb-4">For Users</h3>
             <ul className="space-y-2 text-sm">
-              <li><Link to="/register?role=parent" className="hover:text-primary-400 transition-colors">Parent Guide</Link></li>
+              <li><Link to="/register?role=student" className="hover:text-primary-400 transition-colors">Student Account</Link></li>
               <li><Link to="/register?role=teacher" className="hover:text-primary-400 transition-colors">Teacher Portal</Link></li>
               <li><Link to="/login" className="hover:text-primary-400 transition-colors">Log In</Link></li>
             </ul>
